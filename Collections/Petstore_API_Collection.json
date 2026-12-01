@@ -284,6 +284,561 @@
           }
         }
       ]
+    },
+    {
+      "name": "Pet",
+      "item": [
+        {
+          "name": "Pet creation with image",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let petid = Math.floor(Math.random() *10000);",
+                  "let categoryid = Math.floor(Math.random() *1000);",
+                  "let categoryname = \"dog\";",
+                  "let tagid = Math.floor(Math.random() *1000);",
+                  "let tagname = \"dog\" + tagid;",
+                  "",
+                  "pm.collectionVariables.set(\"petid\", petid);",
+                  "pm.collectionVariables.set(\"categoryid\", categoryid);",
+                  "pm.collectionVariables.set(\"categoryname\", categoryname);",
+                  "pm.collectionVariables.set(\"tagid\", tagid);",
+                  "pm.collectionVariables.set(\"tagname\", tagname);",
+                  "",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let reqbody = JSON.parse(pm.request.body.raw);",
+                  "let dogname = reqbody.name;",
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 500ms",
+                  "pm.test(\"response to be less than 500ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(500)",
+                  "});",
+                  "//validate petid and name",
+                  "pm.test(\"validate response petid and name\", () => {",
+                  "    pm.expect(jsonbody.id).to.eql(pm.collectionVariables.get(\"petid\"));",
+                  "    pm.expect(jsonbody.name).to.eql(dogname);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petid}},\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"{{name}}\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1694819488591-a43907d1c5cc?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of created pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();\n//status code is 200\npm.test(\"status code is 200\", () => {\n    pm.response.to.have.status(200)\n});\n//response time is less than 500ms\npm.test(\"response to be less than 500ms\", ()=> {\n    pm.response.to.have.responseTime.below(500)\n});\n//validate response id\npm.test(\"validate id\", ()=> {\n    pm.expect(jsonbody.id).to.equal(pm.collectionVariables.get(\"petid\"));\n})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload pet image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let formdata = pm.request.body.formdata;",
+                  "let imagename = formdata.find(Item => Item.key === \"file\").value;",
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 3000ms",
+                  "pm.test(\"response to be less than 3000ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(3000)",
+                  "});",
+                  "",
+                  "//check presence of image name in response",
+                  "pm.test(\"image name check in response\", () => {",
+                  "pm.expect(jsonbody.message).to.include(imagename)",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "petId",
+                  "value": "{{petid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "additionalMetadata",
+                  "value": "dog image1",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [
+                    "xao3HtiXJ/dog.avif"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}/uploadImage",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}",
+                "uploadImage"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "let requestbody = JSON.parse(pm.request.body.raw);",
+                  "let bname = requestbody.name;",
+                  "let bstatus = requestbody.status;",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "pm.response.to.have.status(200)",
+                  "});",
+                  "//response time less than 500ms",
+                  "pm.test(\"reponse time less than 500ms\", () => {",
+                  "pm.expect(pm.response.responseTime).to.be.lessThan(500)",
+                  "});",
+                  "",
+                  "//check for updated name and status",
+                  "pm.test(\"updated name and status\", () => {",
+                  "    pm.expect(jsonbody.name).to.eql(bname)",
+                  "    pm.expect(jsonbody.status).to.eql(bstatus)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petid}},\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"Cloud\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1666278379770-440439b08656?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search pet by status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "const expectedStatuses = pm.request.url.query",
+                  ".all()",
+                  ".filter(param => param.key === \"status\")",
+                  ".flatMap(param => param.value.split(\",\"))",
+                  ".map(status => status.trim());",
+                  "",
+                  "//response code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "",
+                  "//response time below 500ms",
+                  "pm.test(\"response time below 500ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "",
+                  "});",
+                  "//validate response body is not empty",
+                  "pm.test(\"response body is not empty\", () => {",
+                  "    pm.expect(jsonbody).to.not.be.empty",
+                  "});",
+                  "//validate response has only expected status",
+                  "pm.test(\"validate response status\", () => {",
+                  "jsonbody.forEach(pet => {",
+                  "        pm.expect(expectedStatuses).to.include(pet.status);",
+                  "    });",
+                  "",
+                  "});",
+                  "",
+                  "//field validation",
+                  "pm.test(\"validate response fields\", () => {",
+                  "   jsonbody.forEach(function (pet){",
+                  "        pm.expect(pet).to.have.property('id');",
+                  "        pm.expect(pet).to.have.property('name')",
+                  "        pm.expect(pet).to.have.property('status')",
+                  "",
+                  "    })",
+                  "});",
+                  "",
+                  "//schema validate",
+                  "pm.test(\"validate response schema\", () => {",
+                  "    jsonbody.forEach(function(pet){",
+                  "        pm.expect(pet.id).to.be.a(\"number\")",
+                  "        pm.expect(pet.name).to.be.a(\"string\");",
+                  "        pm.expect(pet.status).to.be.a(\"string\");",
+                  "",
+                  "    })",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/findByStatus?status=sold,available",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "findByStatus"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "sold,available"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet_form data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const updatedpetname = \"bruno\" + Date.now();",
+                  "const updatedpetstatus = \"sold\";",
+                  "",
+                  "pm.variables.set(\"updatedpetname\", updatedpetname);",
+                  "pm.variables.set(\"updatedpetstatus\", updatedpetstatus);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{updatedpetname}}"
+                },
+                {
+                  "key": "status",
+                  "value": "{{updatedpetstatus}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Store",
+      "item": [
+        {
+          "name": "Check inventory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 500.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "",
+                  "pm.test(\"inventory count is greater than 0\", () => {",
+                  "    pm.expect(jsonbody.available).to.be.greaterThan(0)",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}/inventory",
+              "host": [
+                "{{baseUrl}}{{store}}"
+              ],
+              "path": [
+                "inventory"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order pet",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let shipDate = Date.now();",
+                  "pm.variables.set(\"shipDate\", shipDate);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "//field validation",
+                  "pm.test(\"Response body has expected fields\", function () {",
+                  "    pm.expect(jsonbody).to.have.property(\"id\");",
+                  "    pm.expect(jsonbody).to.have.property(\"petId\");",
+                  "    pm.expect(jsonbody).to.have.property(\"quantity\");",
+                  "    pm.expect(jsonbody).to.have.property(\"shipDate\");",
+                  "    pm.expect(jsonbody).to.have.property(\"status\");",
+                  "    pm.expect(jsonbody).to.have.property(\"complete\");",
+                  "});",
+                  "",
+                  "let orderid = jsonbody.id;",
+                  "pm.collectionVariables.set(\"orderid\", orderid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"petId\": {{petid}},\n  \"quantity\": 2,\n  \"shipDate\": \"{{shipDate}}\",\n  \"status\": \"placed\",\n  \"complete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 500.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//order id validation",
+                  "pm.test(\"order id is correct\", () => {",
+                  "    pm.expect(jsonbody.id).to.be.eql(pm.collectionVariables.get(\"orderid\"))",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative scenarios",
+      "item": []
+    },
+    {
+      "name": "Deletion scenarios",
+      "item": []
     }
   ],
   "event": [
@@ -339,10 +894,6 @@
       "value": ""
     },
     {
-      "key": "name",
-      "value": ""
-    },
-    {
       "key": "email",
       "value": ""
     },
@@ -356,6 +907,34 @@
     },
     {
       "key": "updatedpsw",
+      "value": ""
+    },
+    {
+      "key": "petid",
+      "value": ""
+    },
+    {
+      "key": "categoryid",
+      "value": ""
+    },
+    {
+      "key": "categoryname",
+      "value": ""
+    },
+    {
+      "key": "tagid",
+      "value": ""
+    },
+    {
+      "key": "tagname",
+      "value": ""
+    },
+    {
+      "key": "order",
+      "value": ""
+    },
+    {
+      "key": "orderid",
       "value": ""
     }
   ]
