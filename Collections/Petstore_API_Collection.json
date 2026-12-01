@@ -1,0 +1,362 @@
+{
+  "info": {
+    "_postman_id": "9df3146c-1a22-469e-9fd4-a015375eee7c",
+    "name": "Petstore_API_Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47537987"
+  },
+  "item": [
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Single user creation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//random generation of Id and using id to generate name, email\nconst userid = Math.floor(Math.random() * 1000);\nconst username = \"User_\" + userid;\nconst useremail = username.toLowerCase() + \"@test.com\";\n\n//set id, name and email to collection variable\npm.collectionVariables.set(\"id\", userid);\npm.collectionVariables.set(\"name\", username);\npm.collectionVariables.set(\"email\", useremail);\n"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 200\npm.test(\"Status code is 200\" , function(){ \npm.response.to.have.status(200)\npm.collectionVariables.set(\"createdUsername\", pm.collectionVariables.get(\"name\"));//set the created username as collection variable\n    \n});\n\n//check response time\npm.test(\"Response time is less than 5000ms\" , () => {\npm.expect(pm.response.responseTime).to.lessThan(1000)\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"username\": \"{{name}}\",\n  \"firstName\": \"Macy\",\n  \"lastName\": \"William\",\n  \"email\": \"{{email}}\",\n  \"password\": \"123456\",\n  \"phone\": \"9876545562\",\n  \"userStatus\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of created user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();\n\n//check status code is 200\npm.test(\"Status code is 200\", function() {\n    pm.response.to.have.status(200)\n\n});\n\n//compare names from json body and collection variable\npm.test(\"Username matches with user created\", function() {\npm.expect(jsondata.username).to.eql(pm.collectionVariables.get(\"name\"))\n});\n\n//request time check\npm.test(\"Response time is less than 1000ms\" , () => {\npm.expect(pm.response.responseTime).to.lessThan(1000)\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update username",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let updatename = pm.collectionVariables.get(\"createdUsername\") + \"_updated\"\npm.collectionVariables.set(\"updatedUsername\", updatename);\n"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"username\": \"{{updatedUsername}}\",\n  \"firstName\": \"Macy\",\n  \"lastName\": \"William\",\n  \"email\": \"{{email}}\",\n  \"password\": \"7777777\",\n  \"phone\": \"9876545562\",\n  \"userStatus\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User name update check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();\n//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n    pm.collectionVariables.set(\"updatedpsw\", jsondata.password)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n//check response has updated user name\n\npm.test(\"verify updated user name in response body\" , () => {\n\n    pm.expect(jsondata.username).to.eql(pm.collectionVariables.get(\"updatedUsername\"))\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{updatedUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{updatedUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n\n//check body message\npm.test(\"login message\", () => {\npm.expect(jsondata.message).to.include(\"logged in user session\");\n});\n\n//validate headers\n\npm.test(\"validate header for token expiry and rate limit\", () => {\n    pm.expect(pm.response.headers.has(\"X-Expires-After\")).to.be.true\n    pm.expect(pm.response.headers.has(\"X-Rate-Limit\")).to.be.true;\n\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{updatedUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{updatedpsw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/login",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsondata = pm.response.json();\n//status is 200\npm.test(\"status is 200\", () => {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n\n//check body message\n\npm.test(\"Response body message check\", () => {\npm.expect(jsondata.message).to.eql(\"ok\")\n});\n\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/logout",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// let currentid = parseInt(pm.collectionVariables.get(\"userid\"), 10) || 0;",
+          "// let userid = parseInt(currentid, 10) + 1;",
+          "// let username = \"Macy\" + userid;",
+          "// let email = username + \"@test.com\"; ",
+          "// pm.collectionVariables.set(\"userid\", userid);",
+          "// pm.collectionVariables.set(\"id\", userid);",
+          "// pm.collectionVariables.set(\"username\", username);",
+          "// pm.collectionVariables.set(\"email\", email);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "user",
+      "value": ""
+    },
+    {
+      "key": "store",
+      "value": ""
+    },
+    {
+      "key": "pet",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "name",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "createdUsername",
+      "value": ""
+    },
+    {
+      "key": "updatedUsername",
+      "value": ""
+    },
+    {
+      "key": "updatedpsw",
+      "value": ""
+    }
+  ]
+}
