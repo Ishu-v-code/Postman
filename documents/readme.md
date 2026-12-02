@@ -1,3 +1,3 @@
-PetStore API Collection project validated the Petstore API's as provided in 
+# PetStore API Collection 
 
-Swagger URL : https://petstore.swagger.io/#/pet/findPetsByStatus
+- validates the Petstore API's as provided in Swagger URL : https://petstore.swagger.io/#/pet/findPetsByStatus
