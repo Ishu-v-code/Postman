@@ -95,7 +95,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "let updatename = pm.collectionVariables.get(\"createdUsername\") + \"_updated\"\npm.collectionVariables.set(\"updatedUsername\", updatename);\n"
+                  "let updatename = pm.collectionVariables.get(\"createdUsername\") + \"_updated\"",
+                  "pm.collectionVariables.set(\"updatedUsername\", updatename);",
+                  ""
                 ]
               }
             },
@@ -104,12 +106,37 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});"
+                  "//this has a auth defect since put request works without auth",
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "",
+                  "//check response time",
+                  "pm.test(\"Response time less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(1000)",
+                  "",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [],
             "body": {
@@ -294,7 +321,6 @@
             {
               "listen": "prerequest",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "let petid = Math.floor(Math.random() *10000);",
                   "let categoryid = Math.floor(Math.random() *1000);",
@@ -312,13 +338,15 @@
                   "",
                   "",
                   ""
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             },
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "let reqbody = JSON.parse(pm.request.body.raw);",
                   "let dogname = reqbody.name;",
@@ -336,7 +364,10 @@
                   "    pm.expect(jsonbody.id).to.eql(pm.collectionVariables.get(\"petid\"));",
                   "    pm.expect(jsonbody.name).to.eql(dogname);",
                   "});"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -834,10 +865,880 @@
     },
     {
       "name": "Negative scenarios",
-      "item": []
+      "item": [
+        {
+          "name": "Search with non existing user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 404",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/invalid_1234576890",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "invalid_1234576890"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search with invalid user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//Passing null value - status code is 404",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/%00  ",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "%00  "
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pet creation with invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": pet,\n  \"category\": {\n    \"id\": 0,\n    \"name\": \"\"\n  },\n  \"name\": 2344,\n  \"photoUrls\": [\n    \"\"\n  ],\n  \"tags\": [\n    {\n      \"id\":0,\n      \"name\": \"\"\n    }\n  ],\n  \"status\": \"present\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}?petid=1&name=12345&staus=absent",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "query": [
+                {
+                  "key": "petid",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "12345",
+                  "type": "text"
+                },
+                {
+                  "key": "staus",
+                  "value": "absent",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search pet by invalid petid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//Passing null value - status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/973482303748127632643256237689",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "973482303748127632643256237689"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet using invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "pm.response.to.have.status(400)",
+                  "});",
+                  "//response time less than 500ms",
+                  "pm.test(\"reponse time less than 500ms\", () => {",
+                  "pm.expect(pm.response.responseTime).to.be.lessThan(500)",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": i,\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"Cloud\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1666278379770-440439b08656?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search order with invalid ordered",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 404",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "let jsonbody = pm.response.json();",
+                  "//test response message",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "pm.expect(jsonbody.message).to.be.eql(\"Order not found\")",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/4384798234792",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "4384798234792"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search order with invalid details",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 400",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/ %00",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                " %00"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet order with invalid order id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/%00",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "%00"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user with invalid name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () =>{",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/helo%20%0",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "helo%20%0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet with invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/%00",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "%00"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     },
     {
       "name": "Deletion scenarios",
+      "item": [
+        {
+          "name": "Delete pet order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(pm.collectionVariables.get(\"orderid\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing pet order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(\"Order Not Found\")",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(pm.collectionVariables.get(\"petid\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(pm.collectionVariables.get(\"id\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bulk data scenarios",
+      "item": [
+        {
+          "name": "Create multiple user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//bulk users created using users.json file",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\" , function(){ ",
+                  "pm.response.to.have.status(200)",
+                  "pm.collectionVariables.set(\"createdUsername\", pm.collectionVariables.get(\"name\"));//set the created username as collection variable",
+                  "    ",
+                  "});",
+                  "",
+                  "//check response time",
+                  "pm.test(\"Response time is less than 5000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{usersPayload}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/createWithArray",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "createWithArray"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of user created",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();",
+                  "",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\", function() {",
+                  "    pm.response.to.have.status(200)",
+                  "",
+                  "});",
+                  "",
+                  "//compare names from json body and collection variable",
+                  "pm.test(\"Username matches with user created\", function() {",
+                  "pm.expect(jsondata.username).to.eql(\"Jack1000\")",
+                  "});",
+                  "",
+                  "//request time check",
+                  "pm.test(\"Response time is less than 1000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  "",
+                  "//created bulk data cleaned up using Newman "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/Jack1000",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "Jack1000"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Using XML",
       "item": []
     }
   ],
@@ -935,6 +1836,10 @@
     },
     {
       "key": "orderid",
+      "value": ""
+    },
+    {
+      "key": "name",
       "value": ""
     }
   ]

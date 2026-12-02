@@ -1,0 +1,62 @@
+[
+  {
+ "id": 1000,
+ "username": "Jack1000",
+ "firstName": "Jack",
+ "lastName": "Son",
+ "email": "jack1000@test.com",
+ "password": "123456",
+ "phone": "9876545562",
+ "userStatus": 0
+},
+
+
+{
+ "id": 1001,
+ "username": "Smith1001",
+ "firstName": "Black",
+ "lastName": "Smith",
+ "email": "smith1001@test.com",
+ "password": "123456",
+ "phone": "9876545562",
+ "userStatus": 1
+},
+
+
+{
+ "id": 1002,
+ "username": "sara1002",
+ "firstName": "Sara",
+ "lastName": "Morris",
+ "email": "sara1002@test.com",
+ "password": "123456",
+ "phone": "9876545562",
+ "userStatus": 0
+},
+
+
+{
+ "id": 1003,
+ "username": "kate1003",
+ "firstName": "kate",
+ "lastName": "harris",
+ "email": "kate1003@test.com",
+ "password": "123456",
+ "phone": "9876545562",
+ "userStatus": 1
+},
+
+
+{
+ "id": 1004,
+ "username": "empress1004",
+ "firstName": "Rula",
+ "lastName": "Empress",
+ "email": "empress1004@test.com",
+ "password": "123456",
+ "phone": "9876545562",
+ "userStatus": 1
+}
+
+
+]
