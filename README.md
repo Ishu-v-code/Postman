@@ -12,3 +12,4 @@ validates the Petstore API's using Postman
 - Existing bugs captured in documents -> Petstore_API_Bugs.docx
 
 - Test data for bulk user creation user.json
+- Run test using Postman Collection -> Run or Newman
