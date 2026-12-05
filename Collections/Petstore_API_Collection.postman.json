@@ -287,30 +287,7 @@
           "response": []
         }
       ],
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {},
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {},
-            "exec": [
-              ""
-            ]
-          }
-        }
-      ]
+      "description": "Folder holds all the User related scenarios"
     },
     {
       "name": "Pet",
@@ -690,7 +667,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Folder holds all the Pet related scenarios"
     },
     {
       "name": "Store",
@@ -861,7 +839,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Folder holds all the Store / Order related scenarios"
     },
     {
       "name": "Negative scenarios",
@@ -1344,7 +1323,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Folder holds all the invalid API request scenarios"
     },
     {
       "name": "Deletion scenarios",
@@ -1607,7 +1587,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Folder holds all the Deletion related scenarios"
     },
     {
       "name": "Bulk data scenarios",
@@ -1948,7 +1929,6 @@
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "let body = pm.response.text();",
                   "let status = pm.variables.get(\"localstatus\")",
@@ -1963,20 +1943,25 @@
                   "",
                   "//check for updated status",
                   "pm.test(\"updated status\", () => {",
-                  "    pm.expect(body).to.include(\"<status>\" +status+ \"</status>\");",
+                  "   pm.expect(body).to.include(\"<status>\" + status + \"</status>\");",
                   "",
                   "});"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             },
             {
               "listen": "prerequest",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "let localstatus = \"sold\";",
                   "pm.variables.set(\"localstatus\", localstatus);"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -2006,38 +1991,8 @@
           },
           "response": []
         }
-      ]
-    }
-  ],
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          "// let currentid = parseInt(pm.collectionVariables.get(\"userid\"), 10) || 0;",
-          "// let userid = parseInt(currentid, 10) + 1;",
-          "// let username = \"Macy\" + userid;",
-          "// let email = username + \"@test.com\"; ",
-          "// pm.collectionVariables.set(\"userid\", userid);",
-          "// pm.collectionVariables.set(\"id\", userid);",
-          "// pm.collectionVariables.set(\"username\", username);",
-          "// pm.collectionVariables.set(\"email\", email);"
-        ]
-      }
-    },
-    {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
+      ],
+      "description": "Folder holds all the scenarios which uses XML request and response"
     }
   ],
   "variable": [
