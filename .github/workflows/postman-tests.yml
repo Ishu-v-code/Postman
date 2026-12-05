@@ -18,9 +18,9 @@ jobs :
 
             - name: Run Postman Collection
               run: |
-                  newman run Collections/Petstore_API_Collection.postman.json \
+                  newman run Collections/Petstore_API_Collection.postman.json -r html\
                     --reporters cli,junit \
-                    --reporter-junit-export results.xml
+                    --reporter-html-export results.html
 
             - name: Upload Test Results
               if: always()
