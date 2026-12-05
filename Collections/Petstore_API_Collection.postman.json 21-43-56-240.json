@@ -1,0 +1,2068 @@
+{
+  "info": {
+    "_postman_id": "9df3146c-1a22-469e-9fd4-a015375eee7c",
+    "name": "Petstore_API_Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47537987"
+  },
+  "item": [
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Single user creation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//random generation of Id and using id to generate name, email\nconst userid = Math.floor(Math.random() * 1000);\nconst username = \"User_\" + userid;\nconst useremail = username.toLowerCase() + \"@test.com\";\n\n//set id, name and email to collection variable\npm.collectionVariables.set(\"id\", userid);\npm.collectionVariables.set(\"name\", username);\npm.collectionVariables.set(\"email\", useremail);\n"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 200\npm.test(\"Status code is 200\" , function(){ \npm.response.to.have.status(200)\npm.collectionVariables.set(\"createdUsername\", pm.collectionVariables.get(\"name\"));//set the created username as collection variable\n    \n});\n\n//check response time\npm.test(\"Response time is less than 5000ms\" , () => {\npm.expect(pm.response.responseTime).to.lessThan(1000)\n});\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"username\": \"{{name}}\",\n  \"firstName\": \"Macy\",\n  \"lastName\": \"William\",\n  \"email\": \"{{email}}\",\n  \"password\": \"123456\",\n  \"phone\": \"9876545562\",\n  \"userStatus\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of created user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();\n\n//check status code is 200\npm.test(\"Status code is 200\", function() {\n    pm.response.to.have.status(200)\n\n});\n\n//compare names from json body and collection variable\npm.test(\"Username matches with user created\", function() {\npm.expect(jsondata.username).to.eql(pm.collectionVariables.get(\"name\"))\n});\n\n//request time check\npm.test(\"Response time is less than 1000ms\" , () => {\npm.expect(pm.response.responseTime).to.lessThan(1000)\n});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update username",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let updatename = pm.collectionVariables.get(\"createdUsername\") + \"_updated\"",
+                  "pm.collectionVariables.set(\"updatedUsername\", updatename);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//this has a auth defect since put request works without auth",
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "",
+                  "//check response time",
+                  "pm.test(\"Response time less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(1000)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"username\": \"{{updatedUsername}}\",\n  \"firstName\": \"Macy\",\n  \"lastName\": \"William\",\n  \"email\": \"{{email}}\",\n  \"password\": \"7777777\",\n  \"phone\": \"9876545562\",\n  \"userStatus\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User name update check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();\n//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n    pm.collectionVariables.set(\"updatedpsw\", jsondata.password)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n//check response has updated user name\n\npm.test(\"verify updated user name in response body\" , () => {\n\n    pm.expect(jsondata.username).to.eql(pm.collectionVariables.get(\"updatedUsername\"))\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{updatedUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{updatedUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();//status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n\n//check body message\npm.test(\"login message\", () => {\npm.expect(jsondata.message).to.include(\"logged in user session\");\n});\n\n//validate headers\n\npm.test(\"validate header for token expiry and rate limit\", () => {\n    pm.expect(pm.response.headers.has(\"X-Expires-After\")).to.be.true\n    pm.expect(pm.response.headers.has(\"X-Rate-Limit\")).to.be.true;\n\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{updatedUsername}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{updatedpsw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/login",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsondata = pm.response.json();\n//status is 200\npm.test(\"status is 200\", () => {\n    pm.response.to.have.status(200)\n});\n\n//check response time\npm.test(\"Response time less than 1000ms\", () => {\n    pm.expect(pm.response.responseTime).to.be.lessThan(1000)\n\n});\n\n//check body message\n\npm.test(\"Response body message check\", () => {\npm.expect(jsondata.message).to.eql(\"ok\")\n});\n\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/logout",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the User related scenarios"
+    },
+    {
+      "name": "Pet",
+      "item": [
+        {
+          "name": "Pet creation with image",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let petid = Math.floor(Math.random() *10000);",
+                  "let categoryid = Math.floor(Math.random() *1000);",
+                  "let categoryname = \"dog\";",
+                  "let tagid = Math.floor(Math.random() *1000);",
+                  "let tagname = \"dog\" + tagid;",
+                  "",
+                  "pm.collectionVariables.set(\"petid\", petid);",
+                  "pm.collectionVariables.set(\"categoryid\", categoryid);",
+                  "pm.collectionVariables.set(\"categoryname\", categoryname);",
+                  "pm.collectionVariables.set(\"tagid\", tagid);",
+                  "pm.collectionVariables.set(\"tagname\", tagname);",
+                  "",
+                  "",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let reqbody = JSON.parse(pm.request.body.raw);",
+                  "let dogname = reqbody.name;",
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 500ms",
+                  "pm.test(\"response to be less than 500ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(500)",
+                  "});",
+                  "//validate petid and name",
+                  "pm.test(\"validate response petid and name\", () => {",
+                  "    pm.expect(jsonbody.id).to.eql(pm.collectionVariables.get(\"petid\"));",
+                  "    pm.expect(jsonbody.name).to.eql(dogname);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petid}},\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"{{name}}\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1694819488591-a43907d1c5cc?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of created pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();\n//status code is 200\npm.test(\"status code is 200\", () => {\n    pm.response.to.have.status(200)\n});\n//response time is less than 500ms\npm.test(\"response to be less than 500ms\", ()=> {\n    pm.response.to.have.responseTime.below(500)\n});\n//validate response id\npm.test(\"validate id\", ()=> {\n    pm.expect(jsonbody.id).to.equal(pm.collectionVariables.get(\"petid\"));\n})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload pet image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let formdata = pm.request.body.formdata;",
+                  "let imagename = formdata.find(Item => Item.key === \"file\").value;",
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 3000ms",
+                  "pm.test(\"response to be less than 3000ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(3000)",
+                  "});",
+                  "",
+                  "//check presence of image name in response",
+                  "pm.test(\"image name check in response\", () => {",
+                  "pm.expect(jsonbody.message).to.include(imagename)",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "petId",
+                  "value": "{{petid}}",
+                  "type": "text"
+                },
+                {
+                  "key": "additionalMetadata",
+                  "value": "dog image1",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [
+                    "QShye1Sdl/dog.avif"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}/uploadImage",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}",
+                "uploadImage"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "let requestbody = JSON.parse(pm.request.body.raw);",
+                  "let bname = requestbody.name;",
+                  "let bstatus = requestbody.status;",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "pm.response.to.have.status(200)",
+                  "});",
+                  "//response time less than 500ms",
+                  "pm.test(\"reponse time less than 500ms\", () => {",
+                  "pm.expect(pm.response.responseTime).to.be.lessThan(500)",
+                  "});",
+                  "",
+                  "//check for updated name and status",
+                  "pm.test(\"updated name and status\", () => {",
+                  "    pm.expect(jsonbody.name).to.eql(bname)",
+                  "    pm.expect(jsonbody.status).to.eql(bstatus)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petid}},\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"Cloud\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1666278379770-440439b08656?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search pet by status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "const expectedStatuses = pm.request.url.query",
+                  ".all()",
+                  ".filter(param => param.key === \"status\")",
+                  ".flatMap(param => param.value.split(\",\"))",
+                  ".map(status => status.trim());",
+                  "",
+                  "//response code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "",
+                  "//response time below 500ms",
+                  "pm.test(\"response time below 500ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "",
+                  "});",
+                  "//validate response body is not empty",
+                  "pm.test(\"response body is not empty\", () => {",
+                  "    pm.expect(jsonbody).to.not.be.empty",
+                  "});",
+                  "//validate response has only expected status",
+                  "pm.test(\"validate response status\", () => {",
+                  "jsonbody.forEach(pet => {",
+                  "        pm.expect(expectedStatuses).to.include(pet.status);",
+                  "    });",
+                  "",
+                  "});",
+                  "",
+                  "//field validation",
+                  "pm.test(\"validate response fields\", () => {",
+                  "   jsonbody.forEach(function (pet){",
+                  "        pm.expect(pet).to.have.property('id');",
+                  "        pm.expect(pet).to.have.property('name')",
+                  "        pm.expect(pet).to.have.property('status')",
+                  "",
+                  "    })",
+                  "});",
+                  "",
+                  "//schema validate",
+                  "pm.test(\"validate response schema\", () => {",
+                  "    jsonbody.forEach(function(pet){",
+                  "        pm.expect(pet.id).to.be.a(\"number\")",
+                  "        pm.expect(pet.name).to.be.a(\"string\");",
+                  "        pm.expect(pet.status).to.be.a(\"string\");",
+                  "",
+                  "    })",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/findByStatus?status=sold,available",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "findByStatus"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "sold,available"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet_form data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const updatedpetname = \"bruno\" + Date.now();",
+                  "const updatedpetstatus = \"sold\";",
+                  "",
+                  "pm.variables.set(\"updatedpetname\", updatedpetname);",
+                  "pm.variables.set(\"updatedpetstatus\", updatedpetstatus);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{updatedpetname}}"
+                },
+                {
+                  "key": "status",
+                  "value": "{{updatedpetstatus}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the Pet related scenarios"
+    },
+    {
+      "name": "Store",
+      "item": [
+        {
+          "name": "Check inventory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 500.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "",
+                  "pm.test(\"inventory count is greater than 0\", () => {",
+                  "    pm.expect(jsonbody.available).to.be.greaterThan(0)",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}/inventory",
+              "host": [
+                "{{baseUrl}}{{store}}"
+              ],
+              "path": [
+                "inventory"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order pet",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let shipDate = Date.now();",
+                  "pm.variables.set(\"shipDate\", shipDate);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//status code is 200",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "//field validation",
+                  "pm.test(\"Response body has expected fields\", function () {",
+                  "    pm.expect(jsonbody).to.have.property(\"id\");",
+                  "    pm.expect(jsonbody).to.have.property(\"petId\");",
+                  "    pm.expect(jsonbody).to.have.property(\"quantity\");",
+                  "    pm.expect(jsonbody).to.have.property(\"shipDate\");",
+                  "    pm.expect(jsonbody).to.have.property(\"status\");",
+                  "    pm.expect(jsonbody).to.have.property(\"complete\");",
+                  "});",
+                  "",
+                  "let orderid = jsonbody.id;",
+                  "pm.collectionVariables.set(\"orderid\", orderid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{id}},\n  \"petId\": {{petid}},\n  \"quantity\": 2,\n  \"shipDate\": \"{{shipDate}}\",\n  \"status\": \"placed\",\n  \"complete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 500.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//order id validation",
+                  "pm.test(\"order id is correct\", () => {",
+                  "    pm.expect(jsonbody.id).to.be.eql(pm.collectionVariables.get(\"orderid\"))",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the Store / Order related scenarios"
+    },
+    {
+      "name": "Negative scenarios",
+      "item": [
+        {
+          "name": "Search with non existing user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 404",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/invalid_1234576890",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "invalid_1234576890"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search with invalid user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//Passing null value - status code is 404",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 1000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/%00  ",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "%00  "
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pet creation with invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": pet,\n  \"category\": {\n    \"id\": 0,\n    \"name\": \"\"\n  },\n  \"name\": 2344,\n  \"photoUrls\": [\n    \"\"\n  ],\n  \"tags\": [\n    {\n      \"id\":0,\n      \"name\": \"\"\n    }\n  ],\n  \"status\": \"present\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}?petid=1&name=12345&staus=absent",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "query": [
+                {
+                  "key": "petid",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "12345",
+                  "type": "text"
+                },
+                {
+                  "key": "staus",
+                  "value": "absent",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search pet by invalid petid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//Passing null value - status code is 404",
+                  "pm.test(\"Status code is 4xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "",
+                  "//rsponse time is lees than 500ms",
+                  "pm.test(\"response time is less than 800ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(800)",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/973482303748127632643256237689",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "973482303748127632643256237689"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet using invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "pm.response.to.have.status(400)",
+                  "});",
+                  "//response time less than 500ms",
+                  "pm.test(\"reponse time less than 500ms\", () => {",
+                  "pm.expect(pm.response.responseTime).to.be.lessThan(500)",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": i,\n  \"category\": {\n    \"id\": {{categoryid}},\n    \"name\": \"{{categoryname}}\"\n  },\n  \"name\": \"Cloud\",\n  \"photoUrls\": [\n    \"https://plus.unsplash.com/premium_photo-1666278379770-440439b08656?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\"\n  ],\n  \"tags\": [\n    {\n      \"id\": {{tagid}},\n      \"name\": \"{{tagname}}\"\n    }\n  ],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search order with invalid order id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//status code is 404",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "let jsonbody = pm.response.json();",
+                  "//test response message",
+                  "pm.test(\"Response message is correct\", function () {",
+                  "pm.expect(jsonbody.message).to.be.eql(\"Order not found\")",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/4384798234792",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "4384798234792"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search order with invalid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//status code is 400",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "//response time to be less than 500ms",
+                  "pm.test(\"Response time is less than 500ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/ %00",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                " %00"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet order with invalid order id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/%00",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "%00"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user with invalid name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () =>{",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/helo%20%0",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "helo%20%0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet with invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 400.",
+                  "pm.test(\"status code is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/%00",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "%00"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the invalid API request scenarios"
+    },
+    {
+      "name": "Deletion scenarios",
+      "item": [
+        {
+          "name": "Delete pet order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(pm.collectionVariables.get(\"orderid\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing pet order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(\"Order Not Found\")",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{store}}{{order}}/{{orderid}}",
+              "host": [
+                "{{baseUrl}}{{store}}{{order}}"
+              ],
+              "path": [
+                "{{orderid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.be.eql(pm.collectionVariables.get(\"petid\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing pet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonbody = pm.response.json();",
+                  "//check status code is 200.",
+                  "pm.test(\"status code is 200\", () =>{",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  "//response message validation",
+                  "pm.test(\"Check message in response body\", () => {",
+                  "    pm.expect(jsonbody.message).to.include(pm.collectionVariables.get(\"updatedUsername\").toString())",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{updatedUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{updatedUsername}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete non existing user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//check status code is 404.",
+                  "pm.test(\"status code is 404\", () =>{",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "//reponse time is less than 200ms.",
+                  "pm.test(\"response time is less than 200ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+                  "",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/{{createdUsername}}",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "{{createdUsername}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the Deletion related scenarios"
+    },
+    {
+      "name": "Bulk data scenarios",
+      "item": [
+        {
+          "name": "Create multiple user array url",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//bulk users created using users.json file",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\" , function(){ ",
+                  "pm.response.to.have.status(200)",
+                  "pm.collectionVariables.set(\"createdUsername\", pm.collectionVariables.get(\"name\"));//set the created username as collection variable",
+                  "    ",
+                  "});",
+                  "",
+                  "//check response time",
+                  "pm.test(\"Response time is less than 5000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": "3WAAJuOPC/user.json"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/createWithArray",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "createWithArray"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of user created array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();",
+                  "",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\", function() {",
+                  "    pm.response.to.have.status(200)",
+                  "",
+                  "});",
+                  "",
+                  "//compare names from json body and collection variable",
+                  "pm.test(\"Username matches with user created\", function() {",
+                  "pm.expect(jsondata.username).to.eql(\"Jack1000\")",
+                  "});",
+                  "",
+                  "//request time check",
+                  "pm.test(\"Response time is less than 1000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  "",
+                  "//created bulk data cleaned up using Newman "
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/Jack1000",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "Jack1000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create multiple users list url",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "//bulk users created using users.json file",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\" , function(){ ",
+                  "pm.response.to.have.status(200)",
+                  "pm.collectionVariables.set(\"createdUsername\", pm.collectionVariables.get(\"name\"));//set the created username as collection variable",
+                  "    ",
+                  "});",
+                  "",
+                  "//check response time",
+                  "pm.test(\"Response time is less than 5000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n \"id\": 2000,\n \"username\": \"Jack2000\",\n \"firstName\": \"Jack\",\n \"lastName\": \"Son\",\n \"email\": \"jack2000@test.com\",\n \"password\": \"123456\",\n \"phone\": \"9876545562\",\n \"userStatus\": 0\n},\n\n\n{\n \"id\": 2001,\n \"username\": \"Gold2001\",\n \"firstName\": \"Prey\",\n \"lastName\": \"Smith\",\n \"email\": \"gold2001@test.com\",\n \"password\": \"123456\",\n \"phone\": \"9876545562\",\n \"userStatus\": 1\n},\n\n\n{\n \"id\": 2002,\n \"username\": \"mike1002\",\n \"firstName\": \"Mike\",\n \"lastName\": \"Morris\",\n \"email\": \"mike2002@test.com\",\n \"password\": \"123456\",\n \"phone\": \"9876545562\",\n \"userStatus\": 0\n},\n\n\n{\n \"id\": 2003,\n \"username\": \"siya2003\",\n \"firstName\": \"Siya\",\n \"lastName\": \"Ram\",\n \"email\": \"siya2003@test.com\",\n \"password\": \"123456\",\n \"phone\": \"9876545562\",\n \"userStatus\": 1\n},\n\n\n{\n \"id\": 2004,\n \"username\": \"puran2004\",\n \"firstName\": \"Puran\",\n \"lastName\": \"Sharma\",\n \"email\": \"puran2004@test.com\",\n \"password\": \"123456\",\n \"phone\": \"9876545562\",\n \"userStatus\": 1\n}\n\n\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/createWithList",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "createWithList"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of user created list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsondata = pm.response.json();",
+                  "",
+                  "//check status code is 200",
+                  "pm.test(\"Status code is 200\", function() {",
+                  "    pm.response.to.have.status(200)",
+                  "",
+                  "});",
+                  "",
+                  "//compare names from json body and collection variable",
+                  "pm.test(\"Username matches with user created\", function() {",
+                  "pm.expect(jsondata.username).to.eql(\"siya2003\")",
+                  "});",
+                  "",
+                  "//request time check",
+                  "pm.test(\"Response time is less than 1000ms\" , () => {",
+                  "pm.expect(pm.response.responseTime).to.lessThan(1000)",
+                  "});",
+                  "",
+                  "//created bulk data cleaned up using Newman "
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{user}}/siya2003",
+              "host": [
+                "{{baseUrl}}{{user}}"
+              ],
+              "path": [
+                "siya2003"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Using XML",
+      "item": [
+        {
+          "name": "Pet creation with image_xml",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let petid = Math.floor(Math.random() *10000);",
+                  "let categoryid = Math.floor(Math.random() *1000);",
+                  "let categoryname = \"dog\";",
+                  "let tagid = Math.floor(Math.random() *1000);",
+                  "let tagname = \"dog\" + tagid;",
+                  "let localstatus = \"available\";",
+                  "",
+                  "pm.collectionVariables.set(\"petid\", petid);",
+                  "pm.collectionVariables.set(\"categoryid\", categoryid);",
+                  "pm.collectionVariables.set(\"categoryname\", categoryname);",
+                  "pm.collectionVariables.set(\"tagid\", tagid);",
+                  "pm.collectionVariables.set(\"tagname\", tagname);",
+                  "pm.variables.set(\"localstatus\", localstatus);",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.text();",
+                  "const petid = pm.collectionVariables.get(\"petid\");",
+                  "const status = pm.variables.get(\"localstatus\");",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 500ms",
+                  "pm.test(\"response to be less than 500ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(500)",
+                  "});",
+                  "//validate petid and status",
+                  "pm.test(\"Verify status tag and petid\", function () {",
+                  "    pm.expect(body).to.include(\"<id>\" + petid + \"</id>\");",
+                  "    pm.expect(body).to.include(\"<status>\" + status + \"</status>\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Pet>\n\t<id>{{petid}}</id>\n\t<Category>\n\t\t<id>{{categoryid}}</id>\n\t\t<name>{{categoryname}}</name>\n\t</Category>\n\t<name>Brownie</name>\n\t<photoUrls>\n\t\t<photoUrl>https://hips.hearstapps.com/hmg-prod/images/bernese-mountain-dog-royalty-free-image-1581013857.jpg?crop=0.87845xw:1xh;center,top</photoUrl>\n\t</photoUrls>\n\t<tags>\n\t\t<Tag>\n\t\t\t<id>{{tagid}}</id>\n\t\t\t<name>{{tagname}}</name>\n\t\t</Tag>\n\t</tags>\n\t<status>{{localstatus}}</status>\n</Pet>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details of created pet_xml",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = pm.response.text();",
+                  "let petid = pm.collectionVariables.get(\"petid\");",
+                  "",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "    pm.response.to.have.status(200)",
+                  "});",
+                  "//response time is less than 500ms",
+                  "pm.test(\"response to be less than 500ms\", ()=> {",
+                  "    pm.response.to.have.responseTime.below(500)",
+                  "});",
+                  "//validate response id",
+                  "pm.test(\"validate id\", ()=> {",
+                  "    pm.expect(body).to.include(\"<id>\" + petid + \"</id>\");",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}/{{petid}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ],
+              "path": [
+                "{{petid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update pet_xml",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let body = pm.response.text();",
+                  "let status = pm.variables.get(\"localstatus\")",
+                  "//status code is 200",
+                  "pm.test(\"status code is 200\", () => {",
+                  "pm.response.to.have.status(200)",
+                  "});",
+                  "//response time less than 500ms",
+                  "pm.test(\"reponse time less than 500ms\", () => {",
+                  "pm.expect(pm.response.responseTime).to.be.lessThan(500)",
+                  "});",
+                  "",
+                  "//check for updated status",
+                  "pm.test(\"updated status\", () => {",
+                  "   pm.expect(body).to.include(\"<status>\" + status + \"</status>\");",
+                  "",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let localstatus = \"sold\";",
+                  "pm.variables.set(\"localstatus\", localstatus);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Pet>\n\t<id>{{petid}}</id>\n\t<Category>\n\t\t<id>{{categoryid}}</id>\n\t\t<name>{{categoryname}}</name>\n\t</Category>\n\t<name>Brownie</name>\n\t<photoUrls>\n\t\t<photoUrl>https://hips.hearstapps.com/hmg-prod/images/bernese-mountain-dog-royalty-free-image-1581013857.jpg?crop=0.87845xw:1xh;center,top</photoUrl>\n\t</photoUrls>\n\t<tags>\n\t\t<Tag>\n\t\t\t<id>{{tagid}}</id>\n\t\t\t<name>{{tagname}}</name>\n\t\t</Tag>\n\t</tags>\n\t<status>sold</status>\n</Pet>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}{{pet}}",
+              "host": [
+                "{{baseUrl}}{{pet}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Folder holds all the scenarios which uses XML request and response"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "user",
+      "value": ""
+    },
+    {
+      "key": "store",
+      "value": ""
+    },
+    {
+      "key": "pet",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "createdUsername",
+      "value": ""
+    },
+    {
+      "key": "updatedUsername",
+      "value": ""
+    },
+    {
+      "key": "updatedpsw",
+      "value": ""
+    },
+    {
+      "key": "petid",
+      "value": ""
+    },
+    {
+      "key": "categoryid",
+      "value": ""
+    },
+    {
+      "key": "categoryname",
+      "value": ""
+    },
+    {
+      "key": "tagid",
+      "value": ""
+    },
+    {
+      "key": "tagname",
+      "value": ""
+    },
+    {
+      "key": "order",
+      "value": ""
+    },
+    {
+      "key": "orderid",
+      "value": ""
+    },
+    {
+      "key": "name",
+      "value": ""
+    }
+  ]
+}
