@@ -18,7 +18,7 @@ jobs :
 
             - name: Run Postman Collection
               run: |
-                  newman run Postman/Petstore_API_Collection.postman.json \
+                  newman run Postman/Collections/Petstore_API_Collection.postman.json \
                     --reporters cli,junit \
                     --reporter-junit-export results.xml
 
