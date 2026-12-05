@@ -1963,7 +1963,7 @@
                   "",
                   "//check for updated status",
                   "pm.test(\"updated status\", () => {",
-                  "    pm.expect(body).to.include(\"<status>\" +status+ \"</status>\");",
+                  "    pm.expect(body).to.include(\"<status>\" + status + \"</status>\");",
                   "",
                   "});"
                 ]
