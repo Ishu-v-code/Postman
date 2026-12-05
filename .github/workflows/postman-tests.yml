@@ -19,12 +19,12 @@ jobs :
             - name: Run Postman Collection
               run: |
                   newman run Collections/Petstore_API_Collection.postman.json -r html\
-                    --reporters cli,junit \
-                    --reporter-html-export results.html
+                    --reporters cli,htmlextra \
+                    --reporter-htmletra-export results.html
 
             - name: Upload Test Results
               if: always()
               uses: actions/upload-artifact@v4
               with:
                   name: postman-test-results
-                  path: results.xml
+                  path: results.html
