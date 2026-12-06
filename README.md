@@ -1,6 +1,9 @@
 # PetStore API Collection
 
-validates the Petstore API's using Postman
+- Petstore API's validation using Postman
+- Runs the API validation scripts using Github actions Workflow using Newman
+- Generate HTML reports as an artifact
+- Attached a sample report for reference under documents/sample results.html
 # Pre-Requisites
 
 - Postman account
