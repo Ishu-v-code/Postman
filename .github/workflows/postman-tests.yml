@@ -25,7 +25,8 @@ jobs :
                   --env-var "username=$USERNAME"\
                   --env-var "password=$PASSWORD"\
                     --reporters cli,htmlextra \
-                    --reporter-htmletra-export results.html
+                    --reporter-htmletra-export reports/results.html
+
 
 
             - name: Upload Test Results
