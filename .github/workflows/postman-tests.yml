@@ -17,10 +17,16 @@ jobs :
               run: npm install -g newman
 
             - name: Run Postman Collection
+              env: 
+                USERNAME: ${{secrets.API_USER}} 
+                PASSWORD: ${{secrets.API_PASSWORD}}
               run: |
                   newman run Collections/Petstore_API_Collection.postman.json -r html\
+                  --env-var "username=$USERNAME"\
+                  --env-var "password=$PASSWORD"\
                     --reporters cli,htmlextra \
                     --reporter-htmletra-export results.html
+
 
             - name: Upload Test Results
               if: always()
