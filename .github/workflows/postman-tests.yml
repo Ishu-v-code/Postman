@@ -22,7 +22,7 @@ jobs :
                 PASSWORD: ${{secrets.API_PASSWORD}}
               run: |
                   mkdir -p reports
-                  newman run Collections/Petstore_API_Collection.postman.json -r html\
+                  newman run Collections/Petstore_API_Collection.postman.json\
                     --reporters cli,htmlextra \
                     --reporter-htmlextra-export reports/results.html\
                     --env-var "username=$USERNAME"\
