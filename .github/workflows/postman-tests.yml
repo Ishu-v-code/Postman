@@ -25,7 +25,7 @@ jobs :
                   --env-var "username=$USERNAME"\
                   --env-var "password=$PASSWORD"\
                     --reporters cli,htmlextra \
-                    --reporter-htmletra-export reports/results.html
+                    --reporter-htmlextra-export reports/results.html
 
 
 
