@@ -445,7 +445,7 @@
                   "key": "file",
                   "type": "file",
                   "src": [
-                    "QShye1Sdl/dog.avif"
+                    "testData/dog.avif"
                   ]
                 }
               ]
@@ -1624,7 +1624,7 @@
             "body": {
               "mode": "file",
               "file": {
-                "src": "3WAAJuOPC/user.json"
+                "src": "testData/user.json"
               }
             },
             "url": {
