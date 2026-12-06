@@ -21,11 +21,24 @@ jobs :
                 USERNAME: ${{secrets.API_USER}} 
                 PASSWORD: ${{secrets.API_PASSWORD}}
               run: |
+                  mkdie -p reports
                   newman run Collections/Petstore_API_Collection.postman.json -r html\
-                  --env-var "username=$USERNAME"\
-                  --env-var "password=$PASSWORD"\
                     --reporters cli,htmlextra \
-                    --reporter-htmlextra-export reports/results.html
+                    --reporter-htmlextra-export reports/results.html\
+                    --env-var "username=$USERNAME"\
+                    --env-var "password=$PASSWORD"
+            - name: Verify HTML Report
+              if: always()
+              run: |
+                echo "Checking generated report..."
+                ls -la reports/
+                if [ -f reports/results.html ]; then
+                echo "HTML report generated successfully!"
+                else
+                echo "ERROR: HTML report was not generated!"
+                exit 1
+                fi
+                    
 
 
 
