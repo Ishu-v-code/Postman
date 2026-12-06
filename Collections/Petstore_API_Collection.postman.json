@@ -1995,22 +1995,42 @@
       "description": "Folder holds all the scenarios which uses XML request and response"
     }
   ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
-    },
-    {
-      "key": "user",
-      "value": ""
+      "value": "https://petstore.swagger.io/v2"
     },
     {
       "key": "store",
-      "value": ""
+      "value": "/store"
     },
     {
       "key": "pet",
-      "value": ""
+      "value": "/pet"
     },
     {
       "key": "id",
@@ -2063,6 +2083,10 @@
     {
       "key": "name",
       "value": ""
+    },
+    {
+      "key": "user",
+      "value": "/user"
     }
   ]
 }
